@@ -1,0 +1,75 @@
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+    <h2>Listing: {{ pickone.title }}</h2>
+    {% if pickone.photo %}
+        <img src="{{ pickone.photo }}" alt="{{ pickone.title }}" width="800">
+    {% endif %}
+
+    <p>{{ pickone.description }}</p>
+    <h3><strong>${{ pickone.current_price }}</strong></h3>
+    <p>{{ pickone.bids.count }} bid(s) so far.</p>
+
+    {% if user.is_authenticated %}
+        <p>Your bid is the current bid</p>
+        <form action="{% url 'bid' pickone.id %}" method="post">
+            {% csrf_token %}
+            <input type="number" name="bid_amount" placeholder="Bid" min="{{ pickone.current_price|add:0.01 }}" step="0.01">
+            <br><br>
+            <button type="submit" class="btn btn-primary">
+                Place Bid
+            </button>
+        </form>
+        <br>
+        <form action="{% url 'add_comment' pickone.id %}" method="post">
+            {% csrf_token %}
+            {{ comment_form.comment.errors }}
+            {{ comment_form.comment }}
+            <br><br>
+            <button type="submit" class="btn btn-primary">Comment</button>
+        </form>
+    {% endif %}
+
+    <br>
+    <h4>Details</h4>
+    <p>Listed by: {{ pickone.creator.username }}</p>
+    <p>Category: {{ pickone.category.name }}</p>
+    <br>
+    {% if pickone.active_status and user == pickone.creator %}
+        <form action="{% url 'close_auction' listing_id=pickone.id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Close Auction</button>
+        </form>
+    {% endif %}
+    {% if not pickone.active_status %}
+        {% if pickone.winner %}
+           {% if user == pickone.winner %}
+               <h2 class="text-success">Congratulations! You won this auction!</h2>
+           {% else %}
+               <h2 class="text-info">Auction Closed. Winner: {{ pickone.winner.username }}</h2>
+           {% endif %}
+        {% else %}
+           <h2 class="text-warning">Auction Closed. No bids were placed.</h2>
+        {% endif %}
+    {% endif %}
+    {% if is_highest_bidder %}
+       <p>Your bid is the current bid</p>
+    {% endif %}
+
+    <hr>
+    <h3>💬 All Comments</h3>
+
+    {% if pickone.comments.all %}
+        {% for comment in pickone.comments.all reversed %}
+        <div style="border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; border-radius: 5px;">
+            <p>
+                <strong>{{ comment.author.username }}</strong> commented on
+                <small>{{ comment.timestamp }}</small>:
+            </p>
+            <p>{{ comment.comment }}</p>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>No comments yet. Be the first to leave one!</p>
+    {% endif %}
+{% endblock %}

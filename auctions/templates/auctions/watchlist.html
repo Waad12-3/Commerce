@@ -1,0 +1,35 @@
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+    <h2>Watchlist</h2>
+
+    {% for item in listing %}
+            <table cellpadding="10" style="width: 100%; margin-bottom: 20px; border: 1px solid #D3D3D3">
+               <tr>
+                  <td style="width: 25%; vertical-align: top;">
+                      {% if item.photo %}
+                         <a href="{% url 'pickone' item.id %}">
+                             <img src="{{ item.photo }}" alt="{{ item.title }}" class="item-image" width="100%">
+                         </a>
+                      {% endif %}
+                  </td>
+
+                  <td style="width: 75%; vertical-align: top;">
+                      <h3><a href="{% url 'pickone' item.id %}">{{ item.title }}</a></h3>
+                      <p><strong>Price: ${{ item.current_price }}</strong></p>
+                      <p>{{ item.description|truncatechars:150 }}</p>
+                      <p style="font-size: small; color: #666;">Created: {{ item.timestamp }}</p>
+                  </td>
+                </tr>
+              </table>
+
+            <form action="{% url 'toggle_watchlist' item.id %}" method="post">
+               {% csrf_token %}
+               <button type="submit" class="btn btn-danger">Remove from Watchlist</button>
+            </form>
+            <br>
+    {% empty %}
+       <p>Your watchlist is currently empty.</p>
+
+    {% endfor %}
+{% endblock %}

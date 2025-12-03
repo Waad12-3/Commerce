@@ -1,0 +1,30 @@
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+         <h2>Listing: {{ category_name }}</h2>
+         {% for listings in listings %}
+
+            <table cellpadding="10" style="width: 100%; margin-bottom: 20px; border: 1px solid #D3D3D3">
+               <tr>
+                   <td style="width: 25%; vertical-align: top;">
+                       {% if listings.photo %}
+                           <a href="{% url 'pickone' listings.id %}"><img src="{{ listings.photo }}" alt="{{ listings.title }}" class="listings-image" width="100%"></a>
+                       {% endif %}
+                   </td>
+
+                   <td style="width: 75%; vertical-align: top;">
+                                              <a href="{% url 'pickone' listings.id %}">
+                            <h3>{{ listings.title }}</h3>
+                        </a>
+                       <p><strong>Price: ${{ listings.current_price }}</strong></p>
+                       <p>{{ listings.description|truncatechars:150 }}</p>
+                       <p style="font-size: small; color: #666;">Created: {{ listings.timestamp }}</p>
+                   </td>
+                </tr>
+            </table>
+
+          {% empty %}
+              <p>No active listings found in this category.</p>
+
+          {% endfor %}
+{% endblock %}

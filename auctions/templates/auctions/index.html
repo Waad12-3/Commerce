@@ -1,0 +1,40 @@
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+    <h2>Active Listings</h2>
+
+    {% for listings in listing %}
+
+         <table cellpadding="10" style="width: 100%; margin-bottom: 20px; border: 1px solid #D3D3D3">
+            <tr>
+                <td style="width: 25%; vertical-align: top;">
+                    {% if listings.photo %}
+                        <a href="{% url 'pickone' listings.id %}">
+                             <img src="{{ listings.photo }}" alt="{{ listings.title }}" class="listings-image" width="100%">
+                        </a>
+                    {% endif %}
+                </td>
+
+                <td style="width: 75%; vertical-align: top;">
+                    <h3><a href="{% url 'pickone' listings.id %}">{{ listings.title }}</a></h3>
+                    <p><strong>Price: ${{ listings.current_price }}</strong></p>
+                    <p>{{ listings.description|truncatechars:150 }}</p>
+                    <p style="font-size: small; color: #666;">Created: {{ listings.timestamp }}</p>
+                </td>
+                <td style="vertical-align: top; text-align: right;">
+                    <form action="{% url 'toggle_watchlist' listings.id %}" method="post">
+                       {% csrf_token %}
+
+                       <input type="hidden" name="next" value="{{ request.path }}">
+                       {% if listings in request.user.watchlist.all %}
+                          <button type="submit" class="btn btn-danger">Remove from Watchlist</button>
+                       {% else %}
+                          <button type="submit" class="btn btn-primary">Save as Watchlist</button>
+                       {% endif %}
+                    </form>
+                </td>
+            </tr>
+         </table>
+    {% endfor %}
+
+{% endblock %}

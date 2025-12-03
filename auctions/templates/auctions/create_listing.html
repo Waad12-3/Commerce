@@ -1,0 +1,77 @@
+{% extends "auctions/layout.html" %}
+
+{% block body %}
+    <h2>Create Listing</h2>
+    <form action="{% url 'create_listing' %}" method="post">
+        {% csrf_token %}
+
+        <p>Item you want to sell (Required)</p>
+        {{ form.title }}
+        {{ form.title.errors }}
+        <br><br>
+
+        <p>Description (Required)</p>
+        {{ form.description }}
+        {{ form.description.errors }}
+        <br><br>
+
+        <p>Starting Price (Required)</p>
+        {{ form.starting_price }}
+        {{ form.starting_price.errors }}
+        <br><br>
+
+        <p>Image (URL to your item (Optional))</p>
+        {{ form.photo }}
+        {{ form.photo.errors }}
+        <br><br>
+
+        <p>Category Selection (Optional)</p>
+        {{ form.category }}
+        {{ form.category.errors }}
+
+        <div style="border: 1px solid #ddd; padding: 15px; border-radius: 5px; display: none;" id="new_category_box">
+            {{ form.new_category_name.label_tag }}
+            {{ form.new_category_name }}
+            {{ form.new_category_name.errors }}
+        </div>
+
+        <script>
+            function toggleNewCategory(){
+                const categoryDropdown = document.getElementById('id_category');
+                const newCategoryBox = document.getElementById("new_category_box");
+                const newCategoryInput = document.getElementById("id_new_category_name");
+
+                const ADD_NEW_VALUE = 'NEW_CAT';
+
+                if (categoryDropdown.value === ADD_NEW_VALUE) {
+                    newCategoryBox.style.display = 'block';
+                }
+                else {
+                    newCategoryBox.style.display = 'none';
+
+                    if(newCategoryInput) {
+                        newCategoryInput.value = '';
+                    }
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const categoryDropdown = document.getElementById('id_category');
+                if (categoryDropdown) {
+                    categoryDropdown.onchange = toggleNewCategory;
+                }
+                toggleNewCategory()
+            });
+        </script>
+
+        {% if form.non_field_errors %}
+            <div style="color: red; margin-top: 10px; font-weight: bold;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <br><br>
+        <button type="submit" class="btn btn-primary">Create Listing</button>
+    </form>
+
+{% endblock %}
